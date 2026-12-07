@@ -1,0 +1,16 @@
+# Modules the Radxa E20C needs to reach its root filesystem. They are built
+# as modules in the Debian kernel, so they are listed here explicitly instead
+# of relying on the MODULES=most heuristics. See docs/upstream-status.md.
+
+# GPIO controller (SD card detect, SD I/O voltage switch)
+gpio-rockchip
+# Regulators: fixed rails, SD I/O voltage (GPIO), CPU/logic supply (PWM)
+fixed
+gpio-regulator
+pwm-regulator
+pwm-rockchip
+io-domain
+# SD card controller
+dw_mmc-rockchip
+# eMMC controller
+sdhci-of-dwcmshc

@@ -1,0 +1,14 @@
+[Unit]
+Description=First boot setup (grow root filesystem, generate SSH host keys)
+ConditionPathExists=!/var/lib/e20c-firstboot.done
+After=local-fs.target
+Before=ssh.service ssh.socket
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/e20c-firstboot
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

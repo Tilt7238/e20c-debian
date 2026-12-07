@@ -1,0 +1,2 @@
+// Keep the system minimal: do not pull in recommended packages by default.
+APT::Install-Recommends "false";

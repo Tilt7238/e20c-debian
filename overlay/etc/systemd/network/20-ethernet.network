@@ -1,0 +1,10 @@
+# DHCP on every Ethernet port (onboard GMAC and the PCIe network controller).
+[Match]
+Name=en*
+
+[Network]
+DHCP=yes
+IPv6AcceptRA=yes
+
+[Link]
+RequiredForOnline=no

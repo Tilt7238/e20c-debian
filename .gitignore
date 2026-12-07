@@ -1,0 +1,9 @@
+# Build products and intermediate files
+/out/
+/work/
+
+# Downloaded sources and blobs (kept outside work/ if DL_DIR is overridden)
+/dl/
+
+# Local configuration overrides
+/config.local.env

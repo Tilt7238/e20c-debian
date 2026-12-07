@@ -1,0 +1,82 @@
+# Builds the image on GitHub Actions.
+#
+# - Run manually ("Run workflow"): the image is attached to the run as an
+#   artifact. Fill in "release_tag" to also publish it as a release.
+# - Push a tag "v*": the image is also published as a GitHub release.
+name: Build image
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Publish a release with this tag (for example v1.0.0). Empty: build only."
+        required: false
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write # create the release
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            git curl make gcc gcc-aarch64-linux-gnu bison flex bc swig \
+            device-tree-compiler python3-dev python3-setuptools python3-pyelftools \
+            libssl-dev libgnutls28-dev uuid-dev openssl \
+            mmdebstrap qemu-user-static binfmt-support debian-archive-keyring \
+            fdisk e2fsprogs xz-utils shellcheck
+          # Make sure the arm64 binfmt handler is registered.
+          sudo systemctl restart systemd-binfmt.service || true
+          test -e /proc/sys/fs/binfmt_misc/qemu-aarch64
+
+      - name: Lint
+        run: shellcheck build.sh scripts/*.sh
+
+      - name: Build
+        run: sudo ./build.sh all
+
+      - name: Verify
+        run: sudo scripts/verify-image.sh
+
+      - name: Upload image as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: e20c-debian-image
+          path: |
+            out/*.img.xz
+            out/*.img.xz.sha256
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.release_tag }}
+        run: |
+          cat >release-notes.md <<'NOTES'
+          Debian image for the Radxa E20C. Write it to a microSD card, see
+          the README for instructions.
+
+          First login: user `root`, password `e20c`, over SSH or on the
+          serial console. The password must be changed at the first login.
+          NOTES
+          # A manual run creates the tag on the commit that was built.
+          tag="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          gh release create "${tag}" \
+            --target "${GITHUB_SHA}" \
+            --title "${tag}" \
+            --notes-file release-notes.md \
+            out/*.img.xz out/*.img.xz.sha256

@@ -1,0 +1,44 @@
+#!/bin/sh
+# Runs once on the first boot, then disables itself:
+#   1. grow the root partition and filesystem to the size of the medium
+#   2. generate SSH host keys (the image ships none)
+#   3. make sure a machine-id exists (the image ships an empty one, which
+#      systemd initialises early at boot)
+set -eu
+
+log() { echo "e20c-firstboot: $*"; }
+
+grow_root() {
+    root_dev="$(findmnt -n -o SOURCE /)"
+    part="$(basename "${root_dev}")"
+    if [ ! -e "/sys/class/block/${part}/partition" ]; then
+        log "root device ${root_dev} is not a partition, not growing"
+        return 0
+    fi
+    partnum="$(cat "/sys/class/block/${part}/partition")"
+    disk="/dev/$(basename "$(readlink -f "/sys/class/block/${part}/..")")"
+
+    log "growing partition ${partnum} of ${disk}"
+    # Writing the table also moves the backup GPT to the end of the medium.
+    echo ', +' | sfdisk --no-reread --no-tell-kernel --force -N "${partnum}" "${disk}"
+    partx --update --nr "${partnum}" "${disk}"
+
+    log "growing filesystem on ${root_dev}"
+    resize2fs "${root_dev}"
+}
+
+grow_root || log "WARNING: could not grow the root filesystem"
+
+if ! ls /etc/ssh/ssh_host_*_key >/dev/null 2>&1; then
+    log "generating SSH host keys"
+    ssh-keygen -A
+fi
+
+if [ ! -s /etc/machine-id ]; then
+    log "generating machine-id"
+    systemd-machine-id-setup
+fi
+
+touch /var/lib/e20c-firstboot.done
+systemctl disable e20c-firstboot.service >/dev/null 2>&1 || true
+log "done"
