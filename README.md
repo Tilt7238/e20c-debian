@@ -204,11 +204,18 @@ with `en`. Interface names, confirmed on hardware:
 
 DNS is handled by `systemd-resolved`, time by `systemd-timesyncd`.
 
-The board has no battery backed clock. Each boot starts at the last time
-saved on disk (on the first boot: the build time of the image) and NTP
-corrects it once the network is up. If `apt update` reports signatures
-that are "not live" yet, the clock is still behind: check with
-`timedatectl` and try again when it shows the clock as synchronized.
+The board has no battery backed clock, so after power-on the time is in
+the past until NTP has set it over the network. **Wait for the time
+synchronization before running `apt update`**, otherwise apt rejects the
+archive signatures as "not live":
+
+```bash
+timedatectl
+```
+
+Continue when it shows `System clock synchronized: yes`. This usually
+takes a few seconds once an Ethernet cable with Internet access is
+connected.
 
 ## Serial console
 

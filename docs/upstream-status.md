@@ -207,7 +207,7 @@ Release image v1.0.0 (root as the only account, built by CI): boots, the
 first boot service runs, and the login as `root` on the serial console
 forces a password change. `apt update` right after the first boot failed
 with "not live" signature errors because the clock started in the past;
-the image now ships a clock seed file with the build time.
+the board has no RTC, so apt only works after NTP has set the time.
 
 Not yet tested: `apt full-upgrade` installing a new kernel version, LEDs
 and buttons, USB device mode, eMMC.
