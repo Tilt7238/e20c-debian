@@ -57,7 +57,7 @@ built; arm64 programs in the target run through QEMU user emulation.
 sudo apt install git curl make gcc gcc-aarch64-linux-gnu bison flex bc swig \
     device-tree-compiler python3-dev python3-setuptools python3-pyelftools \
     libssl-dev libgnutls28-dev uuid-dev openssl \
-    mmdebstrap qemu-user-static binfmt-support debian-archive-keyring \
+    mmdebstrap arch-test qemu-user-static binfmt-support debian-archive-keyring \
     fdisk e2fsprogs xz-utils
 ```
 

@@ -7,7 +7,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 load_config
 require_root rootfs
 
-require_cmds mmdebstrap:mmdebstrap
+require_cmds mmdebstrap:mmdebstrap arch-test:arch-test
 [[ -e /proc/sys/fs/binfmt_misc/qemu-aarch64 ]] ||
     die "no binfmt handler for arm64. Install with: sudo apt install qemu-user-static binfmt-support"
 KEYRING=/usr/share/keyrings/debian-archive-keyring.gpg
