@@ -227,6 +227,14 @@ ln -sfn ../run/systemd/resolve/stub-resolv.conf "${ROOTFS_DIR}/etc/resolv.conf"
 log "Generating extlinux.conf"
 in_chroot u-boot-update
 
+# The board has no battery backed clock. systemd starts the clock at the
+# time stamp of this file, so the first boot begins at the build time
+# instead of at systemd's release date. Without it, apt rejects the archive
+# signatures as "not live" until NTP has set the time.
+in_chroot install -d -o systemd-timesync -g systemd-timesync /var/lib/systemd/timesync
+in_chroot touch /var/lib/systemd/timesync/clock
+in_chroot chown systemd-timesync:systemd-timesync /var/lib/systemd/timesync/clock
+
 # --- Cleanup: nothing host- or build-specific may stay in the image ---------
 
 log "Cleaning up"

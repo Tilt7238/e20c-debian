@@ -129,6 +129,7 @@ check "machine-id is empty" test ! -s "${MNT}/etc/machine-id"
 check "no apt package cache" bash -c "! compgen -G '${MNT}/var/cache/apt/archives/*.deb'"
 check "no apt lists" bash -c "! compgen -G '${MNT}/var/lib/apt/lists/*_Packages*'"
 check "no kernel packages on hold" bash -c "[[ -z \"\$(chroot '${MNT}' dpkg --get-selections | grep -w hold)\" ]]"
+check "clock seed file for the first boot exists" test -f "${MNT}/var/lib/systemd/timesync/clock"
 check "first boot service enabled" test -L "${MNT}/etc/systemd/system/multi-user.target.wants/e20c-firstboot.service"
 check "root is the only login account" bash -c "[[ \"\$(awk -F: '\$2 !~ /^[!*]/ {print \$1}' '${MNT}/etc/shadow')\" =~ ^(root)?\$ ]]"
 if [[ -s "${MNT}/root/.ssh/authorized_keys" ]]; then

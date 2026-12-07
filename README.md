@@ -204,6 +204,12 @@ with `en`. Interface names, confirmed on hardware:
 
 DNS is handled by `systemd-resolved`, time by `systemd-timesyncd`.
 
+The board has no battery backed clock. Each boot starts at the last time
+saved on disk (on the first boot: the build time of the image) and NTP
+corrects it once the network is up. If `apt update` reports signatures
+that are "not live" yet, the clock is still behind: check with
+`timedatectl` and try again when it shows the clock as synchronized.
+
 ## Serial console
 
 Connect a USB cable to the USB-C debug port. The board's USB-serial
